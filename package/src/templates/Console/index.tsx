@@ -7,6 +7,7 @@ import PipecatLogo from "@/components/elements/PipecatLogo";
 import { SessionInfo } from "@/components/elements/SessionInfo";
 import UserAudioControl from "@/components/elements/UserAudioControl";
 import UserVideoControl from "@/components/elements/UserVideoControl";
+import { TurnLatencyProvider } from "@/components/metrics/TurnLatency";
 import { BotAudioPanel } from "@/components/panels/BotAudioPanel";
 import { BotVideoPanel } from "@/components/panels/BotVideoPanel";
 import ConversationPanel from "@/components/panels/ConversationPanel";
@@ -70,10 +71,8 @@ import { KeypadToggle } from "./KeypadToggle";
 import { SmallWebRTCCodecSetter } from "./SmallWebRTCCodecSetter";
 import UserScreenControl from "../../components/elements/UserScreenControl";
 
-export interface ConsoleTemplateProps extends Omit<
-  PipecatBaseProps,
-  "children"
-> {
+export interface ConsoleTemplateProps
+  extends Omit<PipecatBaseProps, "children"> {
   /** Disables RTVI related functionality. Default: false */
   noRTVI?: boolean;
   /** Specifies the RTVI version in use by the server. Default: null */
@@ -154,6 +153,11 @@ export interface ConsoleTemplateProps extends Omit<
    * The bot may still send messages, but they won't be displayed.
    */
   noConversation?: boolean;
+  /**
+   * Show recent voice response times in the conversation tab.
+   * @default false
+   */
+  showTurnLatency?: boolean;
 
   /**
    * Disables the metrics panel.
@@ -300,12 +304,16 @@ export const ConsoleTemplate: React.FC<ConsoleTemplateProps> = memo((props) => {
             <SpinLoader />
           </div>
         ) : (
-          <ConsoleUI
-            {...props}
-            error={error}
-            handleConnect={handleConnect}
-            handleDisconnect={handleDisconnect}
-          />
+          <TurnLatencyProvider
+            enabled={!!props.showTurnLatency && !props.noConversation}
+          >
+            <ConsoleUI
+              {...props}
+              error={error}
+              handleConnect={handleConnect}
+              handleDisconnect={handleDisconnect}
+            />
+          </TurnLatencyProvider>
         )
       }
     </PipecatAppBase>
@@ -360,6 +368,7 @@ const ConsoleUI = ({
   audioCodec = "default",
   videoCodec = "default",
   noConversation = false,
+  showTurnLatency = false,
   noMetrics = false,
   textRenderMode,
   noTextRenderModeSwitch = false,
@@ -534,6 +543,7 @@ const ConsoleUI = ({
                     >
                       <ConversationPanel
                         noConversation={noConversation}
+                        showTurnLatency={showTurnLatency}
                         noMetrics={noMetrics}
                         noTextInput={noTextInput}
                         textRenderMode={textRenderMode}
@@ -664,6 +674,7 @@ const ConsoleUI = ({
               >
                 <ConversationPanel
                   noConversation={noConversation}
+                  showTurnLatency={showTurnLatency}
                   noMetrics={noMetrics}
                   noTextInput={noTextInput}
                   textRenderMode={textRenderMode}

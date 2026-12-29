@@ -1,6 +1,7 @@
 import type { ConversationProps } from "@/components/elements/Conversation";
 import Conversation from "@/components/elements/Conversation";
 import { Metrics } from "@/components/metrics";
+import { TurnLatencyDetails } from "@/components/metrics/TurnLatency";
 import { Panel, PanelContent, PanelHeader } from "@/components/ui/panel";
 import {
   Select,
@@ -20,6 +21,11 @@ interface ConversationPanelProps {
    * @default false
    */
   noConversation?: boolean;
+  /**
+   * Show recent voice response times in the conversation tab.
+   * @default false
+   */
+  showTurnLatency?: boolean;
   /**
    * Disable metrics tab.
    * @default false
@@ -56,6 +62,7 @@ export const ConversationPanel: React.FC<ConversationPanelProps> = memo(
   ({
     conversationElementProps,
     noConversation = false,
+    showTurnLatency = false,
     noMetrics = false,
     noTextInput = false,
     noFunctionCalls = false,
@@ -117,8 +124,13 @@ export const ConversationPanel: React.FC<ConversationPanelProps> = memo(
             {!noConversation && (
               <TabsContent
                 value="conversation"
-                className="overflow-hidden h-full"
+                className={
+                  showTurnLatency
+                    ? "flex h-full flex-col overflow-hidden [&>div]:min-h-0"
+                    : "overflow-hidden h-full"
+                }
               >
+                {showTurnLatency && <TurnLatencyDetails />}
                 <Conversation
                   {...conversationElementProps}
                   noTextInput={

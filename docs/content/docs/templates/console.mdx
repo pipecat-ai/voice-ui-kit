@@ -431,6 +431,12 @@ The ConsoleTemplate extends `PipecatBaseProps` and adds additional configuration
       required: false,
       default: "false",
     },
+    showTurnLatency: {
+      description: "Show recent voice response times in the conversation tab",
+      type: "boolean",
+      required: false,
+      default: "false",
+    },
     noMetrics: {
       description: "Disables the metrics panel",
       type: "boolean",
@@ -518,6 +524,7 @@ Panels can be collapsed/expanded:
 Control which panels are visible:
 - `noBotAudio` / `noBotVideo`: Hide bot media panels
 - `noConversation` / `noMetrics`: Hide conversation/metrics tabs
+- `showTurnLatency` displays the latest voice response time in the Conversation tab. Expand it to compare the last five replies and available processor timings. This option is off by default and has no effect when `noConversation` is set.
 - `noSessionInfo` / `noStatusInfo`: Hide info panel sections
 - `noUserAudio` / `noUserVideo` / `noScreenControl`: Hide device controls
 - `noDTMF`: Hide the DTMF keypad toggle
