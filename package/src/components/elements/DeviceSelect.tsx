@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -9,11 +10,9 @@ import {
   type SelectTriggerProps,
   SelectValue,
 } from "@/components/ui/select";
+import { useMicrophonePicker } from "@/hooks/useMicrophonePicker";
 import { cn } from "@/lib/utils";
-import {
-  type OptionalMediaDeviceInfo,
-  usePipecatClientMediaDevices,
-} from "@pipecat-ai/client-react";
+import type { OptionalMediaDeviceInfo } from "@pipecat-ai/client-react";
 
 export interface DeviceSelectBaseProps
   extends Omit<SelectTriggerProps, "children"> {
@@ -79,18 +78,41 @@ export const DeviceSelectComponent = ({
   );
 };
 
-export const DeviceSelect: React.FC<DeviceSelectBaseProps> = (props) => {
-  const { availableMics, selectedMic, updateMic } =
-    usePipecatClientMediaDevices();
+export interface DeviceSelectProps extends DeviceSelectBaseProps {
+  /** Override the default enableMic(true) action for custom permission flows. */
+  onRetryMicrophone?: () => void;
+}
 
-  return (
-    <DeviceSelectComponent
-      availableDevices={availableMics}
-      selectedDevice={selectedMic}
-      updateDevice={updateMic}
-      {...props}
-    />
-  );
+export const DeviceSelect: React.FC<DeviceSelectProps> = ({
+  onRetryMicrophone,
+  ...props
+}) => {
+  const { devices, message, pending, retry } =
+    useMicrophonePicker(onRetryMicrophone);
+  if (message) {
+    return (
+      <span className="inline-flex flex-wrap items-center gap-2 text-sm">
+        <span role="status" aria-busy={pending}>
+          {message}
+        </span>
+        {retry && (
+          <Button
+            type="button"
+            variant={props.variant ?? "outline"}
+            size={props.size}
+            rounded={props.rounded}
+            className={cn(props.classNames?.selectTrigger, props.className)}
+            disabled={props.disabled || props.selectProps?.disabled}
+            onClick={retry}
+          >
+            Enable microphone
+          </Button>
+        )}
+      </span>
+    );
+  }
+
+  return <DeviceSelectComponent {...devices} {...props} />;
 };
 
 export default DeviceSelect;
