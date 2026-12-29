@@ -14,6 +14,10 @@ The `DeviceDropDown` component provides a dropdown menu interface for selecting 
 
 Component derives from the [Shadcn Dropdown Menu](https://ui.shadcn.com/docs/components/dropdown-menu).
 
+While the client requests microphone access, the picker shows a waiting message instead of stale devices. If permission is blocked, allow the microphone in the browser’s site settings, then choose **Enable microphone**. This calls `client.enableMic(true)` and can start transmitting audio in a call. The list returns when the client reports access. Open the menu to see the current state.
+
+For transports that cannot enable a microphone before joining, pass `onRetryMicrophone` to run your app’s permission flow instead. The callback takes no arguments. Keep it scoped to the microphone and handle any errors in your app.
+
 <LiveComponent language="tsx" withPipecat>
 {`
   import { Button, DeviceDropDown } from "@pipecat-ai/voice-ui-kit";
@@ -29,6 +33,12 @@ Component derives from the [Shadcn Dropdown Menu](https://ui.shadcn.com/docs/com
 <TypeTable
   className="text-sm"
   type={{
+    onRetryMicrophone: {
+      description: "Override the Enable microphone action when permission is blocked",
+      type: "() => void",
+      required: false,
+      default: "client.enableMic(true)",
+    },
     children: {
       description: "The trigger element that opens the dropdown menu",
       type: "React.ReactNode",

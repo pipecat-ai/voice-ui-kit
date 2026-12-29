@@ -2,16 +2,14 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useMicrophonePicker } from "@/hooks/useMicrophonePicker";
 import { cn } from "@/lib/utils";
-
-import {
-  type OptionalMediaDeviceInfo,
-  usePipecatClientMediaDevices,
-} from "@pipecat-ai/client-react";
+import type { OptionalMediaDeviceInfo } from "@pipecat-ai/client-react";
 
 /**
  * Props for the headless DeviceDropDown component that accepts device data and callbacks as props.
@@ -50,7 +48,10 @@ export interface DeviceDropDownComponentProps {
 export type DeviceDropDownProps = Omit<
   DeviceDropDownComponentProps,
   "availableDevices" | "selectedDevice" | "updateDevice"
->;
+> & {
+  /** Override the default enableMic(true) action for custom permission flows. */
+  onRetryMicrophone?: () => void;
+};
 
 /**
  * Headless dropdown menu component for selecting microphone input devices.
@@ -131,18 +132,36 @@ export const DeviceDropDownComponent = ({
  * </DeviceDropDown>
  * ```
  */
-export const DeviceDropDown: React.FC<DeviceDropDownProps> = (props) => {
-  const { availableMics, selectedMic, updateMic } =
-    usePipecatClientMediaDevices();
+export const DeviceDropDown: React.FC<DeviceDropDownProps> = ({
+  onRetryMicrophone,
+  ...props
+}) => {
+  const { devices, message, pending, retry } =
+    useMicrophonePicker(onRetryMicrophone);
+  if (message) {
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild aria-busy={pending}>
+          {props.children}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="end"
+          className={cn(props.classNames?.dropdownMenuContent)}
+        >
+          <DropdownMenuLabel className="max-w-64 whitespace-normal">
+            <span role="status">{message}</span>
+          </DropdownMenuLabel>
+          {retry && (
+            <DropdownMenuItem onSelect={retry}>
+              Enable microphone
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
 
-  return (
-    <DeviceDropDownComponent
-      availableDevices={availableMics}
-      selectedDevice={selectedMic}
-      updateDevice={updateMic}
-      {...props}
-    />
-  );
+  return <DeviceDropDownComponent {...devices} {...props} />;
 };
 
 export default DeviceDropDown;

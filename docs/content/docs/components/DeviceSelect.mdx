@@ -12,6 +12,10 @@ changelog:
 
 The DeviceSelect component provides a user interface for selecting and managing microphone input devices in your voice application. It integrates with the Pipecat Client SDK to automatically detect available microphones and allow users to switch between them.
 
+While the client requests microphone access, the picker shows a waiting message instead of stale devices. If permission is blocked, allow the microphone in the browser’s site settings, then choose **Enable microphone**. This calls `client.enableMic(true)` and can start transmitting audio in a call. The list returns when the client reports access. Disabling the select also disables retry.
+
+For transports that cannot enable a microphone before joining, pass `onRetryMicrophone` to run your app’s permission flow instead. The callback takes no arguments. Keep it scoped to the microphone and handle any errors in your app.
+
 <LiveComponent language="tsx" withPipecat>
 {`
   import { DeviceSelect } from "@pipecat-ai/voice-ui-kit";
@@ -28,6 +32,12 @@ The DeviceSelect component provides a user interface for selecting and managing 
 <TypeTable
   className="text-sm"
   type={{
+    onRetryMicrophone: {
+      description: "Override the Enable microphone action when permission is blocked",
+      type: "() => void",
+      required: false,
+      default: "client.enableMic(true)",
+    },
     placeholder: {
       description: "Placeholder text for the select input",
       type: "string",
