@@ -46,6 +46,12 @@ The ConversationPanel component provides a tabbed interface combining conversati
       required: false,
       default: "false",
     },
+    showTurnLatency: {
+      description: "Show recent voice response times in the conversation tab",
+      type: "boolean",
+      required: false,
+      default: "false",
+    },
     noMetrics: {
       description: "Disable the metrics tab",
       type: "boolean",
@@ -102,6 +108,26 @@ Show only the conversation tab.
   </div>
 `}
 </LiveComponent>
+
+#### Voice response times
+
+Enable `showTurnLatency` to see how long the last voice reply took. Expand
+**Last voice reply** to compare up to five replies, newest first. This works
+even with the Metrics tab disabled.
+
+```tsx
+<ConversationPanel showTurnLatency noMetrics />
+```
+
+The client measures the gap between receiving `UserStoppedSpeaking` and
+the first `BotStartedSpeaking`. If you resume speaking before the bot replies,
+the next pause starts a new measurement. Reconnecting clears the history.
+
+If the server emits time-to-first-byte (TTFB) metrics, the expanded view also
+shows the first sample from each processor received during the gap. These
+samples have no turn IDs. Network delays can move a sample outside the window
+or into another one. The samples can overlap, so their sum may differ from the
+client's measurement.
 
 #### Metrics Only
 
